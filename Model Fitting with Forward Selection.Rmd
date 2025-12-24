@@ -1,0 +1,84 @@
+---
+title: "Model Fitting with Forward Selection"
+author: "PS/2021/025"
+date: "`r Sys.Date()`"
+output:
+  word_document: default
+  html_document: default
+---
+
+```{r}
+#install.packages("Metrics")
+#install.packages("tidyr")
+#install.packages("dplyr")
+#install.packages("Leap")
+```
+```{r}
+library(dplyr)
+library(ggplot2)
+library(tidyr)
+library(leaps)
+library(Metrics)
+```
+```{r}
+df <- read.csv("D:\\Certificate Course\\personal project\\Model Fitting with Forward Selection\\DataSet.csv")
+head(df)
+```
+
+```{r}
+model_fwd <- regsubsets(Satisfaction ~., data = df, nvmax = 11, method ="forward")
+
+summary(model_fwd)
+```
+
+```{r}
+
+res.sum <- summary(model_fwd)
+criterion <- data.frame(
+ model = 1:11,
+ Adj.R2 = (res.sum$adjr2),
+ CP = (res.sum$cp),
+ BIC = (res.sum$bic),
+ RSS = res.sum$rss
+)
+head(criterion)
+```
+
+```{r}
+library(ggplot2)
+ggplot(criterion, aes(model)) +
+ geom_line(aes(y = Adj.R2, colour = "Adj.R2")) +
+ geom_line(aes(y= CP, colour = "Cp")) +
+ geom_line(aes(y=BIC, colour = "BIC")) +
+ geom_line(aes(y= RSS, colour = "RSS" )) 
+```
+
+```{r}
+criterion_std <- cbind(model= criterion$model, scale(criterion[,-1]))
+criterion_std <- as.data.frame(criterion_std)
+head(criterion_std)
+```
+
+```{r}
+ggplot(criterion_std, aes(model)) +
+ geom_line(aes(y = Adj.R2, colour = "Adj.R2")) +
+ geom_line(aes(y= CP, colour = "Cp")) +
+ geom_line(aes(y=BIC, colour = "BIC")) +
+ geom_line(aes(y= RSS, colour = "RSS"))
+```
+```{r}
+
+coef(model_fwd, 6)
+```
+
+```{r}
+#Fitting better model 
+better_model_fwd <-lm(Satisfaction ~ProdQual + Ecom + CompRes + ProdLine + SalesFImage+ OrdBilling,data=df)
+summary(better_model_fwd)
+```
+
+```{r}
+par(mfrow = c(2,2)) 
+plot(better_model_fwd)
+```
+
